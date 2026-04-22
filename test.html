@@ -55,7 +55,7 @@ a.alink{color:#4f8ef7;text-decoration:none;font-size:.8rem;margin-left:8px}
 <p class="subtitle">Google Gemini TTS · 30 voci · Rulează local</p>
 
 <div class="box">
-  abel>🔑 Google AI Studio API Key <a class="alink" href="https://aistudio.google.com/apikey" target="_blank">→ Obține gratuit</a></label>
+  <label>🔑 Google AI Studio API Key <a class="alink" href="https://aistudio.google.com/apikey" target="_blank">→ Obține gratuit</a></l<label>
   <div class="row">
     <input type="password" id="apiKey" placeholder="AIzaSy..."/>
     <button class="btn btn-blue" onclick="saveKey()">Salvează</button>
@@ -63,7 +63,7 @@ a.alink{color:#4f8ef7;text-decoration:none;font-size:.8rem;margin-left:8px}
 </div>
 
 <div class="box">
-  abel>📝 Text de testat (română)</label>
+  <label>📝 Text de testat (română)</l<label>
   <textarea id="testText">Bună ziua! Acesta este un test de voce în limba română pentru videouri documentare pe YouTube. Cum sună această voce pentru narațiune profesională?</textarea>
   <div class="ctrls">
     <button class="btn btn-green" id="btnAll" onclick="generateAll()">▶ Generează toate</button>
@@ -109,7 +109,7 @@ async function fetchTTS(name){
   cache[name]=b64;
   return b64;
 }
-function b64ToUrl(b64){const bin=atob(b64);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));}
+function b64ToUrl(b64){const bin=atob(b64);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([buf],{type:'audio/mp3'}));}
 async function togglePlay(name){
   if(curVoice===name&&curAudio){curAudio.pause();curAudio=null;curVoice=null;setState(name,'done','⏹ Oprit');document.getElementById('pr-'+name).style.width='0%';return;}
   if(curAudio){curAudio.pause();if(curVoice)setState(curVoice,'done','✅ Gata');curAudio=null;curVoice=null;}
@@ -126,7 +126,7 @@ async function togglePlay(name){
     audio.play();
   }catch(e){setState(name,'error','❌ '+e.message);}
 }
-function dlAudio(name){if(!cache[name])return;const a=document.createElement('a');a.href=b64ToUrl(cache[name]);a.download=name+'.wav';a.click();}
+function dlAudio(name){if(!cache[name])return;const a=document.createElement('a');a.href=b64ToUrl(cache[name]);a.download=name+'.mp3';a.click();}
 async function generateAll(){
   if(!apiKey){showInfo('❌ Salvează mai întâi API Key-ul!',true);return;}
   abortAll=false;
