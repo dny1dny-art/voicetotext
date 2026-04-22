@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TTS Test - Toate Vocile Române</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0f0f0f;color:#e0e0e0;min-height:100vh;padding:30px 20px}
+h1{text-align:center;font-size:1.6rem;margin-bottom:6px;color:#fff}
+.subtitle{text-align:center;color:#888;font-size:.9rem;margin-bottom:30px}
+.box{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:20px;max-width:800px;margin:0 auto 24px}
+label{display:block;font-size:.85rem;color:#aaa;margin-bottom:8px}
+.row{display:flex;gap:10px}
+input[type=password],textarea{background:#111;border:1px solid #444;border-radius:8px;padding:10px 14px;color:#fff;font-size:.95rem;outline:none;font-family:inherit}
+input[type=password]{flex:1}
+input[type=password]:focus,textarea:focus{border-color:#4f8ef7}
+textarea{width:100%;resize:vertical;min-height:90px}
+.btn{border:none;border-radius:8px;padding:10px 20px;cursor:pointer;font-size:.9rem;white-space:nowrap}
+.btn-blue{background:#4f8ef7;color:#fff}.btn-blue:hover{background:#3a7ae0}
+.btn-green{background:#22c55e;color:#fff}.btn-green:hover{background:#16a34a}
+.btn-green:disabled{background:#333;color:#666;cursor:not-allowed}
+.btn-red{background:#ef4444;color:#fff}.btn-red:hover{background:#dc2626}
+.ctrls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.counter{color:#666;font-size:.85rem}
+.info{max-width:800px;margin:0 auto 20px;background:#1a2a1a;border:1px solid #2a4a2a;border-radius:8px;padding:10px 16px;font-size:.82rem;color:#22c55e;display:none}
+.info.on{display:block}.info.err{background:#2a1a1a;border-color:#4a2a2a;color:#ef4444}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;max-width:1200px;margin:0 auto}
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:16px;transition:border-color .2s,transform .1s}
+.card:hover{border-color:#444;transform:translateY(-1px)}
+.card.loading{border-color:#f59e0b}
+.card.playing{border-color:#22c55e;background:#0d1f12}
+.card.error{border-color:#ef4444;background:#1f0d0d}
+.card.done{border-color:#2a4a2a}
+.vname{font-size:1rem;font-weight:600;color:#fff;margin-bottom:4px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;min-height:22px}
+.tag{background:#2a2a2a;color:#aaa;font-size:.72rem;padding:2px 8px;border-radius:20px}
+.vctrl{display:flex;gap:8px;align-items:center}
+.bplay{flex:1;background:#2a2a2a;color:#fff;border:none;border-radius:8px;padding:9px 6px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s}
+.bplay:hover{background:#3a3a3a}.bplay:disabled{opacity:.4;cursor:not-allowed}
+.bplay.active{background:#1a4a2a;color:#22c55e}
+.bdl{background:#2a2a2a;color:#aaa;border:none;border-radius:8px;padding:9px 10px;cursor:pointer;font-size:.9rem;transition:background .2s}
+.bdl:hover{background:#3a3a3a;color:#fff}.bdl:disabled{opacity:.3;cursor:not-allowed}
+.vstatus{font-size:.75rem;margin-top:8px;min-height:16px;color:#555}
+.card.loading .vstatus{color:#f59e0b}.card.playing .vstatus{color:#22c55e}.card.error .vstatus{color:#ef4444}
+.prog{height:3px;background:#2a2a2a;border-radius:3px;margin-top:8px;overflow:hidden}
+.progf{height:100%;background:#22c55e;border-radius:3px;width:0%;transition:width .3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid #444;border-top-color:#f59e0b;border-radius:50%;animation:spin .7s linear infinite}
+a.alink{color:#4f8ef7;text-decoration:none;font-size:.8rem;margin-left:8px}
+</style>
+</head>
+<body>
+<h1>🎙️ Test Voci TTS — Română</h1>
+<p class="subtitle">Google Gemini TTS · 30 voci · Rulează local</p>
+
+<div class="box">
+  abel>🔑 Google AI Studio API Key <a class="alink" href="https://aistudio.google.com/apikey" target="_blank">→ Obține gratuit</a></label>
+  <div class="row">
+    <input type="password" id="apiKey" placeholder="AIzaSy..."/>
+    <button class="btn btn-blue" onclick="saveKey()">Salvează</button>
+  </div>
+</div>
+
+<div class="box">
+  abel>📝 Text de testat (română)</label>
+  <textarea id="testText">Bună ziua! Acesta este un test de voce în limba română pentru videouri documentare pe YouTube. Cum sună această voce pentru narațiune profesională?</textarea>
+  <div class="ctrls">
+    <button class="btn btn-green" id="btnAll" onclick="generateAll()">▶ Generează toate</button>
+    <button class="btn btn-red" onclick="stopAll()">⏹ Oprește tot</button>
+    <span class="counter" id="counter"></span>
+  </div>
+</div>
+
+<div class="info" id="info"></div>
+<div class="grid" id="grid"></div>
+<script>
+const VOICES=[{n:"Achernar",t:["Soft","Higher pitch"]},{n:"Achird",t:["Friendly","Lower middle pitch"]},{n:"Algenib",t:["Gravelly","Lower pitch"]},{n:"Algieba",t:["Smooth","Lower pitch"]},{n:"Alnilam",t:["Firm","Lower middle pitch"]},{n:"Aoede",t:["Breezy","Middle pitch"]},{n:"Autonoe",t:["Bright","Higher pitch"]},{n:"Callirrhoe",t:["Easy-going","Middle pitch"]},{n:"Charon",t:["Informative","Lower pitch"]},{n:"Despina",t:["Smooth","Middle pitch"]},{n:"Enceladus",t:["Breathy","Higher pitch"]},{n:"Erinome",t:["Clear","Higher pitch"]},{n:"Fenrir",t:["Excitable","Lower middle pitch"]},{n:"Gacrux",t:["Mature","Lower pitch"]},{n:"Iapetus",t:["Clear","Lower middle pitch"]},{n:"Kore",t:["Firm","Middle pitch"]},{n:"Laomedeia",t:["Upbeat","Higher pitch"]},{n:"Leda",t:["Youthful","Higher pitch"]},{n:"Orus",t:["Firm","Lower pitch"]},{n:"Puck",t:["Upbeat","Middle pitch"]},{n:"Pulcherrima",t:["Forward","Middle pitch"]},{n:"Rasalgethi",t:["Informative","Lower pitch"]},{n:"Sadachbia",t:["Warm","Middle pitch"]},{n:"Sadaltager",t:["Knowledgeable","Middle pitch"]},{n:"Schedar",t:["Even","Lower middle pitch"]},{n:"Sulafat",t:["Warm","Lower middle pitch"]},{n:"Umbriel",t:["Easy-going","Middle pitch"]},{n:"Vindemiatrix",t:["Gentle","Middle pitch"]},{n:"Zephyr",t:["Bright","Middle pitch"]},{n:"Zubenelgenubi",t:["Casual","Lower middle pitch"]}];
+let apiKey=localStorage.getItem('tts_key')||'';
+let cache={},curAudio=null,curVoice=null,abortAll=false;
+window.onload=()=>{if(apiKey)document.getElementById('apiKey').value=apiKey;buildGrid();};
+function saveKey(){const v=document.getElementById('apiKey').value.trim();if(!v){showInfo('❌ Introdu un API Key valid!',true);return;}apiKey=v;localStorage.setItem('tts_key',v);showInfo('✅ API Key salvat! Poți genera vocile acum.');}
+function showInfo(msg,err=false){const el=document.getElementById('info');el.textContent=msg;el.className='info on'+(err?' err':'');setTimeout(()=>el.className='info',5000);}
+function buildGrid(){const g=document.getElementById('grid');g.innerHTML='';VOICES.forEach(v=>{const d=document.createElement('div');d.className='card';d.id='card-'+v.n;d.innerHTML=`<div class="vname">${v.n}</div><div class="tags">${v.t.map(x=>`<span class="tag">${x}</span>`).join('')}</div><div class="vctrl"><button class="bplay" id="btn-${v.n}" onclick="togglePlay('${v.n}')"><span id="ico-${v.n}">▶</span>&nbsp;<span id="lbl-${v.n}">Play</span></button><button class="bdl" id="dl-${v.n}" onclick="dlAudio('${v.n}')" disabled title="Descarcă">⬇</button></div><div class="vstatus" id="st-${v.n}">—</div><div class="prog"><div class="progf" id="pr-${v.n}"></div></div>`;g.appendChild(d);});}
+function setState(name,state,msg){
+  const card=document.getElementById('card-'+name);
+  const btn=document.getElementById('btn-'+name);
+  const ico=document.getElementById('ico-'+name);
+  const lbl=document.getElementById('lbl-'+name);
+  const st=document.getElementById('st-'+name);
+  card.className='card '+state;
+  st.textContent=msg;
+  if(state==='loading'){btn.disabled=true;btn.className='bplay';ico.innerHTML='<span class="spin"></span>';lbl.textContent='Se generează...';}
+  else if(state==='playing'){btn.disabled=false;btn.className='bplay active';ico.textContent='⏸';lbl.textContent='Stop';}
+  else if(state==='done'){btn.disabled=false;btn.className='bplay';ico.textContent='▶';lbl.textContent='Play';document.getElementById('dl-'+name).disabled=false;}
+  else if(state==='error'){btn.disabled=false;btn.className='bplay';ico.textContent='↺';lbl.textContent='Retry';}
+  else{btn.disabled=false;btn.className='bplay';ico.textContent='▶';lbl.textContent='Play';document.getElementById('dl-'+name).disabled=true;}
+}
+async function fetchTTS(name){
+  if(cache[name])return cache[name];
+  if(!apiKey){showInfo('❌ Salvează mai întâi API Key-ul!',true);throw new Error('no key');}
+  const text=document.getElementById('testText').value.trim();
+  if(!text){showInfo('❌ Introdu un text!',true);throw new Error('no text');}
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}}}})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||'Eroare API '+res.status);}
+  const data=await res.json();
+  const b64=data.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+  if(!b64)throw new Error('Nu s-a primit audio de la API');
+  cache[name]=b64;
+  return b64;
+}
+function b64ToUrl(b64){const bin=atob(b64);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));}
+async function togglePlay(name){
+  if(curVoice===name&&curAudio){curAudio.pause();curAudio=null;curVoice=null;setState(name,'done','⏹ Oprit');document.getElementById('pr-'+name).style.width='0%';return;}
+  if(curAudio){curAudio.pause();if(curVoice)setState(curVoice,'done','✅ Gata');curAudio=null;curVoice=null;}
+  setState(name,'loading','⏳ Se generează audio...');
+  try{
+    const b64=await fetchTTS(name);
+    const url=b64ToUrl(b64);
+    const audio=new Audio(url);
+    curAudio=audio;curVoice=name;
+    setState(name,'playing','▶ Se redă...');
+    audio.addEventListener('timeupdate',()=>{if(audio.duration)document.getElementById('pr-'+name).style.width=(audio.currentTime/audio.duration*100)+'%';});
+    audio.addEventListener('ended',()=>{setState(name,'done','✅ Gata — apasă Play din nou');document.getElementById('pr-'+name).style.width='100%';curAudio=null;curVoice=null;});
+    audio.addEventListener('error',()=>{setState(name,'error','❌ Eroare la redare');curAudio=null;curVoice=null;});
+    audio.play();
+  }catch(e){setState(name,'error','❌ '+e.message);}
+}
+function dlAudio(name){if(!cache[name])return;const a=document.createElement('a');a.href=b64ToUrl(cache[name]);a.download=name+'.wav';a.click();}
+async function generateAll(){
+  if(!apiKey){showInfo('❌ Salvează mai întâi API Key-ul!',true);return;}
+  abortAll=false;
+  const btn=document.getElementById('btnAll');
+  btn.disabled=true;
+  let done=0,errors=0;
+  const total=VOICES.length;
+  document.getElementById('counter').textContent=`0 / ${total}`;
+  for(const v of VOICES){
+    if(abortAll)break;
+    if(cache[v.n]){done++;document.getElementById('counter').textContent=`${done} / ${total}`;setState(v.n,'done','✅ Gata');continue;}
+    setState(v.n,'loading','⏳ Se generează...');
+    try{await fetchTTS(v.n);done++;setState(v.n,'done','✅ Gata');document.getElementById('counter').textContent=`${done} / ${total}`;}
+    catch(e){errors++;setState(v.n,'error','❌ '+e.message);}
+    await new Promise(r=>setTimeout(r,400));
+  }
+  btn.disabled=false;
+  if(!abortAll)showInfo(`✅ Gata! ${done} voci generate${errors>0?' · '+errors+' erori':''}.`);
+  document.getElementById('counter').textContent=`${done} / ${total} complete`;
+}
+function stopAll(){abortAll=true;if(curAudio){curAudio.pause();curAudio=null;}if(curVoice){setState(curVoice,'done','⏹ Oprit');curVoice=null;}document.getElementById('btnAll').disabled=false;showInfo('⏹ Generare oprită.');}
+</script>
+</body>
+</html>
